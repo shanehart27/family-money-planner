@@ -699,14 +699,17 @@ async function saveSettings() {
   message("Settings saved.");
 }
 
-db.auth.onAuthStateChange((event,session)=>{
-    if (event === "PASSWORD_RECOVERY") {
+  db.auth.onAuthStateChange((event,session)=>{
+
+  if (event === "PASSWORD_RECOVERY") {
     el("login").classList.remove("hidden");
     el("planner").classList.add("hidden");
     el("resetPassword").classList.remove("hidden");
+
     el("resetMessage").textContent =
       "Enter and confirm your new password below.";
   }
+
   if (event === "SIGNED_IN" && session?.user && !user) {
     startPlanner(session.user);
   }
