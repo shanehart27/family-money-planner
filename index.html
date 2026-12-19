@@ -216,6 +216,58 @@ function money(amount) {
 function message(text) {
   el("message").textContent = text;
 }
+ async function forgotPassword() {
+  const email = el("email").value.trim();
+
+  if (!email) {
+    el("loginMessage").textContent =
+      "Please enter your email address first.";
+    return;
+  }
+
+  el("loginMessage").textContent = "Sending reset email...";
+
+  const {error} = await db.auth.resetPasswordForEmail(email, {
+    redirectTo: "https://family-money-planner-p6io.netlify.app"
+  });
+
+  el("loginMessage").textContent = error
+    ? error.message
+    : "Password reset email sent. Check your inbox.";
+}
+
+async function updatePassword() {
+  const password = el("newPassword").value;
+  const confirm = el("confirmPassword").value;
+
+  if (password.length < 6) {
+    el("resetMessage").textContent =
+      "Password must be at least 6 characters.";
+    return;
+  }
+
+  if (password !== confirm) {
+    el("resetMessage").textContent =
+      "Your passwords do not match.";
+    return;
+  }
+
+  const {error} = await db.auth.updateUser({
+    password: password
+  });
+
+  if (error) {
+    el("resetMessage").textContent = error.message;
+    return;
+  }
+
+  el("resetMessage").textContent =
+    "Password updated successfully! You can now log in.";
+
+  el("resetPassword").classList.add("hidden");
+  el("loginMessage").textContent =
+    "Your password has been changed. Please log in.";
+} 
 
 async function signUp() {
   const email = el("email").value.trim();
