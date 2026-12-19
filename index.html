@@ -130,6 +130,32 @@ td,th {
 <button class="gold" onclick="signUp()">Create account</button>
 
 <p id="loginMessage"></p>
+  <button class="light" onclick="forgotPassword()">
+  Forgot password?
+</button>
+
+<div id="resetPassword" class="card hidden">
+  <h2>Choose a new password</h2>
+  <p>Enter your new password below.</p>
+
+  <input
+    id="newPassword"
+    type="password"
+    placeholder="New password"
+  >
+
+  <input
+    id="confirmPassword"
+    type="password"
+    placeholder="Confirm new password"
+  >
+
+  <button onclick="updatePassword()">
+    Save new password
+  </button>
+
+  <p id="resetMessage"></p>
+</div>
 </div>
 
 <div id="planner" class="hidden">
