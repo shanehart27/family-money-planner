@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -6,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Family Money Planner</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
 :root {
   --navy:#14243B;
@@ -13,333 +13,635 @@
   --ice:#EAF1F7;
   --white:#FFFFFF;
 }
-* {box-sizing:border-box}
+* { box-sizing:border-box; }
 body {
   margin:0;
-  background:var(--ice);
-  color:var(--navy);
+  background:#f5f7fa;
+  color:#243247;
   font-family:Arial,sans-serif;
 }
 header {
   background:var(--navy);
   color:white;
-  padding:22px;
+  padding:24px;
+  text-align:center;
 }
-header h1 {margin:0;font-size:23px}
-header p {margin:7px 0 0;color:#dce5ee}
-main {max-width:950px;margin:auto;padding:20px}
+header h1 { margin:0; }
+main {
+  max-width:1000px;
+  margin:auto;
+  padding:20px;
+}
 .card {
   background:white;
-  border-radius:14px;
   padding:20px;
-  margin-bottom:16px;
-  box-shadow:0 3px 12px #14243b12;
+  border-radius:14px;
+  margin-bottom:18px;
+  box-shadow:0 3px 12px #0000000c;
 }
-h2 {font-size:19px;margin-top:0}
-input,select,button {
+input,select {
   width:100%;
-  padding:13px;
+  padding:12px;
+  margin:7px 0 15px;
+  border:1px solid #ddd;
   border-radius:8px;
-  border:1px solid #d5dce5;
-  margin:7px 0;
-  font-size:15px;
 }
 button {
   background:var(--navy);
   color:white;
   border:0;
-  font-weight:bold;
+  border-radius:8px;
+  padding:12px 16px;
+  margin:4px;
   cursor:pointer;
 }
-button.gold {background:var(--gold);color:var(--navy)}
-button.light {background:var(--ice);color:var(--navy)}
+button.gold {
+  background:var(--gold);
+  color:var(--navy);
+}
+button.light {
+  background:var(--ice);
+  color:var(--navy);
+}
+button.delete {
+  background:#a33;
+}
 nav {
   display:flex;
-  gap:8px;
   flex-wrap:wrap;
-  margin-bottom:16px;
+  gap:5px;
+  margin-bottom:18px;
 }
-nav button {width:auto;flex:1;min-width:90px}
+nav button.active {
+  background:var(--gold);
+  color:var(--navy);
+}
+.grid {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
+  gap:12px;
+}
 .stat {
   background:var(--ice);
-  padding:16px;
-  border-radius:10px;
-  margin:7px 0;
+  padding:18px;
+  border-radius:12px;
 }
-.stat strong {display:block;font-size:23px;margin-top:8px}
-small,.muted {color:#657386}
-.hidden {display:none!important}
-.entry {
-  border-bottom:1px solid #e6eaf0;
-  padding:12px 0;
+.stat strong {
+  display:block;
+  font-size:22px;
+  margin-top:8px;
+  color:var(--navy);
 }
-.entry:last-child {border:0}
-.error {color:#b42318}
-.success {color:#167347}
+table {
+  width:100%;
+  border-collapse:collapse;
+}
+td,th {
+  padding:10px;
+  border-bottom:1px solid #ddd;
+  text-align:left;
+}
+.table-wrap { overflow-x:auto; }
+.hidden { display:none; }
+#message { margin:12px 0; color:#a33; }
 </style>
 </head>
+
 <body>
+
 <header>
-  <h1>Family Money Planner</h1>
-  <p>Your money. Your goals. Your future.</p>
+<h1>Family Money Planner</h1>
+<p>Plan with confidence. Save with purpose.</p>
 </header>
 
 <main>
-<section id="login" class="card">
-  <h2>Welcome</h2>
-  <p>Sign in to your private financial planner.</p>
-  <input id="email" type="email" placeholder="Email address">
-  <input id="password" type="password" placeholder="Password">
-  <button onclick="signIn()">Sign in</button>
-  <button class="gold" onclick="signUp()">Create free account</button>
-  <p id="authMessage"></p>
-</section>
 
-<section id="app" class="hidden">
-  <div class="card">
-    <p>Welcome to your planner</p>
-    <strong id="userEmail"></strong>
-    <button class="light" onclick="signOut()">Sign out</button>
-  </div>
+<div id="login" class="card">
+<h2>Welcome</h2>
+<p>Log in to your private financial planner.</p>
 
-  <nav>
-    <button onclick="showPage('home')">Home</button>
-    <button onclick="showPage('income')">Income</button>
-    <button onclick="showPage('expenses')">Expenses</button>
-    <button onclick="showPage('debts')">Debts</button>
-    <button onclick="showPage('savings')">Savings</button>
-  </nav>
+<label>Email address</label>
+<input id="email" type="email" placeholder="Your email">
 
-  <section id="home" class="page">
-    <div class="card">
-      <h2>Financial dashboard</h2>
-      <div class="stat">Total income<strong id="totalIncome">R0.00</strong></div>
-      <div class="stat">Total expenses<strong id="totalExpenses">R0.00</strong></div>
-      <div class="stat">Money remaining<strong id="balance">R0.00</strong></div>
-      <div class="stat">Outstanding debt<strong id="totalDebt">R0.00</strong></div>
-      <div class="stat">Savings<strong id="totalSavings">R0.00</strong></div>
-    </div>
-  </section>
+<label>Password</label>
+<input id="password" type="password" placeholder="Your password">
 
-  <section id="income" class="page hidden">
-    <div class="card">
-      <h2>Add income</h2>
-      <input id="incomeAmount" type="number" min="0.01" step="0.01" placeholder="Amount">
-      <input id="incomeDescription" placeholder="Description">
-      <input id="incomeDate" type="date">
-      <button onclick="addEntry('income_entries','incomeAmount','incomeDescription','incomeDate')">Save income</button>
-      <div id="incomeList"></div>
-    </div>
-  </section>
+<button onclick="signIn()">Log in</button>
+<button class="gold" onclick="signUp()">Create account</button>
 
-  <section id="expenses" class="page hidden">
-    <div class="card">
-      <h2>Add expense</h2>
-      <input id="expenseAmount" type="number" min="0.01" step="0.01" placeholder="Amount">
-      <input id="expenseDescription" placeholder="Description">
-      <input id="expenseCategory" placeholder="Category">
-      <input id="expenseDate" type="date">
-      <button onclick="addExpense()">Save expense</button>
-      <div id="expenseList"></div>
-    </div>
-  </section>
+<p id="loginMessage"></p>
+</div>
 
-  <section id="debts" class="page hidden">
-    <div class="card">
-      <h2>My debts</h2>
-      <input id="debtName" placeholder="Debt name">
-      <input id="debtAmount" type="number" min="0.01" step="0.01" placeholder="Original amount">
-      <select id="debtCurrency">
-        <option value="ZAR">South African Rand (ZAR)</option>
-        <option value="USD">US Dollar (USD)</option>
-        <option value="EUR">Euro (EUR)</option>
-        <option value="GBP">British Pound (GBP)</option>
-      </select>
-      <button onclick="addDebt()">Save debt</button>
-      <div id="debtList"></div>
-    </div>
-  </section>
+<div id="planner" class="hidden">
 
-  <section id="savings" class="page hidden">
-    <div class="card">
-      <h2>Savings goals</h2>
-      <input id="goalName" placeholder="Goal name">
-      <input id="goalTarget" type="number" min="0.01" step="0.01" placeholder="Target amount">
-      <button onclick="addGoal()">Create savings goal</button>
-      <div id="goalList"></div>
-    </div>
-  </section>
-</section>
+<div class="card">
+<h2 id="welcome">My Financial Planner</h2>
+<button class="light" onclick="signOut()">Log out</button>
+</div>
+
+<nav>
+<button onclick="showPage('dashboard')" id="nav-dashboard">Overview</button>
+<button onclick="showPage('income')" id="nav-income">Income</button>
+<button onclick="showPage('expenses')" id="nav-expenses">Expenses</button>
+<button onclick="showPage('debts')" id="nav-debts">Debts</button>
+<button onclick="showPage('savings')" id="nav-savings">Savings</button>
+<button onclick="showPage('reports')" id="nav-reports">Reports</button>
+<button onclick="showPage('settings')" id="nav-settings">Settings</button>
+</nav>
+
+<div id="message"></div>
+<div id="content"></div>
+
+</div>
 </main>
 
 <script>
-const SUPABASE_URL = "https://yhuehejfexzvemifzcws.supabase.co";
-const SUPABASE_KEY = sb_publishable_Lh2lxB1is48fh-KpC9IeQA_HoFcgkwl
+const SUPABASE_URL =
+"https://yhuehejfexzvemifzcws.supabase.co";
 
+const SUPABASE_KEY =
+"sb_publishable_Lh2lxB1is48fh-KpC9IeQA_HoFcgkwl";
 
-const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-let currentUser = null;
-let incomeRows = [];
-let expenseRows = [];
-let debtRows = [];
-let goalRows = [];
+const db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
 
-const money = n => "R" + Number(n || 0).toLocaleString("en-ZA", {
-  minimumFractionDigits:2, maximumFractionDigits:2
-});
-const today = () => new Date().toISOString().slice(0,10);
+let user = null;
+let currency = "ZAR";
+let page = "dashboard";
+
+let data = {
+  income: [],
+  expenses: [],
+  debts: [],
+  savings: []
+};
+
+const el = id => document.getElementById(id);
+
+function money(amount) {
+  return new Intl.NumberFormat("en-ZA", {
+    style:"currency",
+    currency:currency
+  }).format(Number(amount || 0));
+}
+
+function message(text) {
+  el("message").textContent = text;
+}
+
+async function signUp() {
+  const email = el("email").value.trim();
+  const password = el("password").value;
+
+  if (!email || password.length < 6) {
+    el("loginMessage").textContent =
+      "Enter an email and a password of at least 6 characters.";
+    return;
+  }
+
+  const {error} = await db.auth.signUp({
+    email,
+    password
+  });
+
+  el("loginMessage").textContent = error
+    ? error.message
+    : "Account created. Check your email if confirmation is required.";
+}
 
 async function signIn() {
-  const {data,error} = await db.auth.signInWithPassword({
-    email:email.value.trim(),password:password.value
-  });
-  if(error) return message(error.message);
-  await startApp(data.user);
-}
-async function signUp() {
-  const {data,error} = await db.auth.signUp({
-    email:email.value.trim(),password:password.value
-  });
-  if(error) return message(error.message);
-  if(data.user && data.session) {
-    await db.from("profiles").upsert({
-      user_id:data.user.id,
-      preferred_currency:"ZAR",
-      preferred_language:"en"
+  const email = el("email").value.trim();
+  const password = el("password").value;
+
+  const {data:result,error} =
+    await db.auth.signInWithPassword({
+      email,
+      password
     });
-    await startApp(data.user);
-  } else {
-    message("Please check your email to confirm your account.");
+
+  if (error) {
+    el("loginMessage").textContent = error.message;
+    return;
   }
+
+  await startPlanner(result.user);
 }
-function message(text) {
-  authMessage.textContent = text;
-  authMessage.className = "error";
-}
+
 async function signOut() {
   await db.auth.signOut();
-  currentUser=null;
-  app.classList.add("hidden");
-  login.classList.remove("hidden");
+  user = null;
+  el("planner").classList.add("hidden");
+  el("login").classList.remove("hidden");
 }
-async function startApp(user) {
-  currentUser=user;
-  login.classList.add("hidden");
-  app.classList.remove("hidden");
-  userEmail.textContent=user.email;
-  await loadData();
-}
-function showPage(id) {
-  document.querySelectorAll(".page").forEach(p=>p.classList.add("hidden"));
-  document.getElementById(id).classList.remove("hidden");
-}
-async function loadData() {
-  const [i,e,d,g] = await Promise.all([
-    db.from("income_entries").select("*").order("income_date",{ascending:false}),
-    db.from("expenses").select("*").order("expense_date",{ascending:false}),
-    db.from("debts").select("*").order("created_at",{ascending:false}),
-    db.from("savings_goals").select("*").order("created_at",{ascending:false})
-  ]);
-  for(const r of [i,e,d,g]) {
-    if(r.error) { alert(r.error.message); return; }
-  }
-  incomeRows=i.data;
-  expenseRows=e.data;
-  debtRows=d.data;
-  goalRows=g.data;
-  render();
-}
-function render() {
-  const income=incomeRows.reduce((s,r)=>s+Number(r.amount),0);
-  const expenses=expenseRows.reduce((s,r)=>s+Number(r.amount),0);
-  const debt=debtRows.reduce((s,r)=>s+Number(r.remaining_amount),0);
-  const savings=goalRows.reduce((s,r)=>s+Number(r.saved_amount),0);
-  totalIncome.textContent=money(income);
-  totalExpenses.textContent=money(expenses);
-  balance.textContent=money(income-expenses);
-  totalDebt.textContent=money(debt);
-  totalSavings.textContent=money(savings);
 
-  incomeList.innerHTML=incomeRows.map(r=>entryHTML(r.amount,r.description,r.income_date)).join("") || "No income entries yet.";
-  expenseList.innerHTML=expenseRows.map(r=>entryHTML(r.amount,r.description,r.expense_date)).join("") || "No expenses yet.";
-  debtList.innerHTML=debtRows.map(r=>entryHTML(r.remaining_amount,r.debt_name,r.currency)).join("") || "No debts yet.";
-  goalList.innerHTML=goalRows.map(r=>entryHTML(r.saved_amount+" saved of "+r.target_amount,r.goal_name,"")).join("") || "No savings goals yet.";
-}
-function entryHTML(amount,description,date) {
-  return `<div class="entry"><strong>${escapeHTML(String(description || ""))}</strong><br>${escapeHTML(String(amount))} ${escapeHTML(String(date || ""))}</div>`;
-}
-function escapeHTML(s) {
-  return s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-}
-async function addEntry(table,amountId,descriptionId,dateId) {
-  const amount=Number(document.getElementById(amountId).value);
-  if(!Number.isFinite(amount)||amount<=0) return alert("Enter a valid amount.");
-  const date=document.getElementById(dateId).value || today();
-  const description=document.getElementById(descriptionId).value.trim();
-  const {error}=await db.from(table).insert({
-    user_id:currentUser.id,
-    amount,
-    description,
-    income_date:date
-  });
-  if(error) return alert(error.message);
-  document.getElementById(amountId).value="";
-  document.getElementById(descriptionId).value="";
+async function startPlanner(account) {
+  user = account;
+
+  el("login").classList.add("hidden");
+  el("planner").classList.remove("hidden");
+
+  el("welcome").textContent =
+    "Welcome to your Family Money Planner";
+
   await loadData();
+  showPage("dashboard");
 }
-async function addExpense() {
-  const amount=Number(expenseAmount.value);
-  if(!Number.isFinite(amount)||amount<=0) return alert("Enter a valid amount.");
-  const {error}=await db.from("expenses").insert({
-    user_id:currentUser.id,
-    amount,
-    description:expenseDescription.value.trim(),
-    category:expenseCategory.value.trim() || "Other",
-    expense_date:expenseDate.value || today(),
-    is_recurring:false
-  });
-  if(error) return alert(error.message);
-  expenseAmount.value="";
-  expenseDescription.value="";
-  expenseCategory.value="";
+
+async function loadData() {
+  const tables = [
+    ["income","income_entries"],
+    ["expenses","expenses"],
+    ["debts","debts"],
+    ["savings","savings_goals"]
+  ];
+
+  for (const [key,table] of tables) {
+    const {data:rows,error} = await db
+      .from(table)
+      .select("*")
+      .order("created_at",{ascending:false});
+
+    if (error) {
+      message(error.message);
+      return;
+    }
+
+    data[key] = rows || [];
+  }
+
+  const {data:profile} = await db
+    .from("profiles")
+    .select("preferred_currency")
+    .eq("user_id",user.id)
+    .maybeSingle();
+
+  if (profile?.preferred_currency) {
+    currency = profile.preferred_currency;
+  }
+}
+
+function total(rows) {
+  return rows.reduce(
+    (sum,row) => sum + Number(row.amount || 0),0
+  );
+}
+
+function showPage(name) {
+  page = name;
+
+  document.querySelectorAll("nav button")
+    .forEach(b => b.classList.remove("active"));
+
+  el("nav-" + name).classList.add("active");
+
+  if (name === "dashboard") dashboard();
+  if (name === "income") incomePage();
+  if (name === "expenses") expensesPage();
+  if (name === "debts") debtsPage();
+  if (name === "savings") savingsPage();
+  if (name === "reports") reportsPage();
+  if (name === "settings") settingsPage();
+}
+
+function stat(title,value) {
+  return `<div class="stat">
+    ${title}
+    <strong>${value}</strong>
+  </div>`;
+}
+
+function dashboard() {
+  const income = total(data.income);
+  const expenses = total(data.expenses);
+  const debts = data.debts.reduce(
+    (s,d) => s + Number(d.remaining_amount || 0),0
+  );
+  const savings = data.savings.reduce(
+    (s,g) => s + Number(g.saved_amount || 0),0
+  );
+
+  el("content").innerHTML = `
+    <h2>Financial overview</h2>
+    <div class="grid">
+      ${stat("Total income",money(income))}
+      ${stat("Total expenses",money(expenses))}
+      ${stat("Available balance",money(income-expenses))}
+      ${stat("Outstanding debt",money(debts))}
+      ${stat("Total savings",money(savings))}
+    </div>
+  `;
+}
+  async function saveRecord(table,row) {
+  message("Saving...");
+
+  const {error} = await db
+    .from(table)
+    .insert({...row,user_id:user.id});
+
+  if (error) {
+    message(error.message);
+    return;
+  }
+
   await loadData();
+  showPage(page);
+  message("Saved successfully!");
 }
-async function addDebt() {
-  const amount=Number(debtAmount.value);
-  if(!debtName.value.trim()||!Number.isFinite(amount)||amount<=0)
-    return alert("Enter a debt name and valid amount.");
-  const {error}=await db.from("debts").insert({
-    user_id:currentUser.id,
-    debt_name:debtName.value.trim(),
-    original_amount:amount,
-    remaining_amount:amount,
-    currency:debtCurrency.value
-  });
-  if(error) return alert(error.message);
-  debtName.value="";
-  debtAmount.value="";
+
+function incomePage() {
+  el("content").innerHTML = `
+    <div class="card">
+      <h2>Add income</h2>
+      <form id="incomeForm">
+        <label>Date</label>
+        <input id="incomeDate" type="date" required>
+        <label>Amount</label>
+        <input id="incomeAmount" type="number"
+          min="0.01" step="0.01" required>
+        <label>Description</label>
+        <input id="incomeDescription">
+        <button>Save income</button>
+      </form>
+    </div>
+
+    <div class="card">
+      <h2>Income history</h2>
+      ${makeTable(data.income,
+        ["income_date","amount","description"],
+        "income_entries")}
+    </div>
+  `;
+
+  el("incomeDate").value =
+    new Date().toISOString().slice(0,10);
+
+  el("incomeForm").onsubmit = async e => {
+    e.preventDefault();
+
+    await saveRecord("income_entries",{
+      income_date:el("incomeDate").value,
+      amount:Number(el("incomeAmount").value),
+      description:el("incomeDescription").value
+    });
+  };
+}
+
+function expensesPage() {
+  el("content").innerHTML = `
+    <div class="card">
+      <h2>Add expense</h2>
+      <form id="expenseForm">
+        <label>Date</label>
+        <input id="expenseDate" type="date" required>
+        <label>Amount</label>
+        <input id="expenseAmount" type="number"
+          min="0.01" step="0.01" required>
+        <label>Category</label>
+        <select id="expenseCategory">
+          <option>Housing</option>
+          <option>Transport</option>
+          <option>Food</option>
+          <option>Living</option>
+          <option>Utilities</option>
+          <option>Health</option>
+          <option>Entertainment</option>
+          <option>Other</option>
+        </select>
+        <label>Description</label>
+        <input id="expenseDescription">
+        <label>Recurring?</label>
+        <select id="recurring">
+          <option value="false">No</option>
+          <option value="true">Yes</option>
+        </select>
+        <button>Save expense</button>
+      </form>
+    </div>
+
+    <div class="card">
+      <h2>Expense history</h2>
+      ${makeTable(data.expenses,
+        ["expense_date","category","amount","description"],
+        "expenses")}
+    </div>
+  `;
+
+  el("expenseDate").value =
+    new Date().toISOString().slice(0,10);
+
+  el("expenseForm").onsubmit = async e => {
+    e.preventDefault();
+
+    await saveRecord("expenses",{
+      expense_date:el("expenseDate").value,
+      amount:Number(el("expenseAmount").value),
+      category:el("expenseCategory").value,
+      description:el("expenseDescription").value,
+      is_recurring:el("recurring").value === "true"
+    });
+  };
+}
+
+function makeTable(rows,fields,tableName) {
+  if (!rows.length) return "<p>No records yet.</p>";
+
+  return `<div class="table-wrap"><table>
+    <tr>${fields.map(f=>`<th>${f.replaceAll("_"," ")}</th>`).join("")}<th></th></tr>
+    ${rows.map(r=>`<tr>
+      ${fields.map(f=>`<td>${
+        ["amount","original_amount","remaining_amount","saved_amount","target_amount"].includes(f)
+        ? money(r[f])
+        : (r[f] ?? "")
+      }</td>`).join("")}
+      <td><button class="delete"
+        onclick="deleteRecord('${tableName}','${r.id}')">
+        Delete
+      </button></td>
+    </tr>`).join("")}
+  </table></div>`;
+}
+
+async function deleteRecord(table,id) {
+  if (!confirm("Are you sure you want to delete this record?")) return;
+
+  const {error} = await db.from(table)
+    .delete().eq("id",id);
+
+  if (error) {
+    message(error.message);
+    return;
+  }
+
   await loadData();
+  showPage(page);
+  message("Record deleted.");
 }
-async function addGoal() {
-  const amount=Number(goalTarget.value);
-  if(!goalName.value.trim()||!Number.isFinite(amount)||amount<=0)
-    return alert("Enter a goal name and valid target.");
-  const {error}=await db.from("savings_goals").insert({
-    user_id:currentUser.id,
-    goal_name:goalName.value.trim(),
-    target_amount:amount,
-    saved_amount:0
-  });
-  if(error) return alert(error.message);
-  goalName.value="";
-  goalTarget.value="";
-  await loadData();
+  function debtsPage() {
+  el("content").innerHTML = `
+    <div class="card">
+      <h2>Add debt</h2>
+      <form id="debtForm">
+        <label>Debt name</label>
+        <input id="debtName" required>
+        <label>Original amount</label>
+        <input id="debtOriginal" type="number" min="0.01" step="0.01" required>
+        <label>Remaining amount</label>
+        <input id="debtRemaining" type="number" min="0" step="0.01" required>
+        <label>Currency</label>
+        <select id="debtCurrency">
+          <option>ZAR</option>
+          <option>USD</option>
+          <option>EUR</option>
+          <option>GBP</option>
+        </select>
+        <label>Due date (optional)</label>
+        <input id="debtDate" type="date">
+        <button>Save debt</button>
+      </form>
+    </div>
+
+    <div class="card">
+      <h2>Your debts</h2>
+      ${makeTable(data.debts,
+        ["debt_name","original_amount","remaining_amount","currency"],
+        "debts")}
+    </div>
+  `;
+
+  el("debtForm").onsubmit = async e => {
+    e.preventDefault();
+
+    await saveRecord("debts",{
+      debt_name:el("debtName").value,
+      original_amount:Number(el("debtOriginal").value),
+      remaining_amount:Number(el("debtRemaining").value),
+      currency:el("debtCurrency").value,
+      due_date:el("debtDate").value || null
+    });
+  };
 }
-db.auth.getSession().then(({data})=>{
-  if(data.session) startApp(data.session.user);
+
+function savingsPage() {
+  el("content").innerHTML = `
+    <div class="card">
+      <h2>Create savings goal</h2>
+      <form id="savingsForm">
+        <label>Goal name</label>
+        <input id="goalName" required>
+        <label>Target amount</label>
+        <input id="goalTarget" type="number" min="0.01" step="0.01" required>
+        <label>Already saved</label>
+        <input id="goalSaved" type="number" min="0" step="0.01" value="0">
+        <label>Target date</label>
+        <input id="goalDate" type="date">
+        <button>Create goal</button>
+      </form>
+    </div>
+
+    <div class="card">
+      <h2>Your savings goals</h2>
+      ${data.savings.map(g=>{
+        const percent = Math.min(100,
+          Number(g.target_amount)
+          ? Number(g.saved_amount)/Number(g.target_amount)*100
+          : 0
+        );
+
+        return `<div style="margin-bottom:20px">
+          <strong>${g.goal_name}</strong>
+          <p>${money(g.saved_amount)} of ${money(g.target_amount)}</p>
+          <div style="height:10px;background:#ddd;border-radius:10px">
+            <div style="height:10px;width:${percent}%;background:#C6A45C;border-radius:10px"></div>
+          </div>
+        </div>`;
+      }).join("") || "No savings goals yet."}
+    </div>
+  `;
+
+  el("savingsForm").onsubmit = async e => {
+    e.preventDefault();
+
+    await saveRecord("savings_goals",{
+      goal_name:el("goalName").value,
+      target_amount:Number(el("goalTarget").value),
+      saved_amount:Number(el("goalSaved").value || 0),
+      target_date:el("goalDate").value || null
+    });
+  };
+}
+  function reportsPage() {
+  const income = total(data.income);
+  const expenses = total(data.expenses);
+
+  el("content").innerHTML = `
+    <div class="card">
+      <h2>Financial reports</h2>
+      <div class="grid">
+        ${stat("Total income",money(income))}
+        ${stat("Total expenses",money(expenses))}
+        ${stat("Remaining balance",money(income-expenses))}
+        ${stat("Savings",money(data.savings.reduce(
+          (s,g)=>s+Number(g.saved_amount||0),0
+        )))}
+      </div>
+      <p>These totals show all records currently saved in your account.</p>
+    </div>
+  `;
+}
+
+function settingsPage() {
+  el("content").innerHTML = `
+    <div class="card">
+      <h2>Settings</h2>
+      <label>Preferred currency</label>
+      <select id="currencySetting">
+        ${["ZAR","USD","EUR","GBP","AUD","CAD","NZD"]
+          .map(c=>`<option ${currency===c?"selected":""}>${c}</option>`).join("")}
+      </select>
+      <button onclick="saveSettings()">Save settings</button>
+    </div>
+  `;
+}
+
+async function saveSettings() {
+  currency = el("currencySetting").value;
+
+  const {error} = await db.from("profiles").upsert({
+    user_id:user.id,
+    preferred_currency:currency,
+    preferred_language:"en"
+  },{onConflict:"user_id"});
+
+  if (error) {
+    message(error.message);
+    return;
+  }
+
+  showPage("settings");
+  message("Settings saved.");
+}
+
+db.auth.onAuthStateChange((event,session)=>{
+  if (event === "SIGNED_IN" && session?.user && !user) {
+    startPlanner(session.user);
+  }
+
+  if (event === "SIGNED_OUT") {
+    user = null;
+    el("planner").classList.add("hidden");
+    el("login").classList.remove("hidden");
+  }
 });
-incomeDate.value=today();
-expenseDate.value=today();
+
+(async()=>{
+  const {data:result} = await db.auth.getSession();
+
+  if (result.session) {
+    await startPlanner(result.session.user);
+  }
+})();
 </script>
 </body>
 </html>
