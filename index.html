@@ -216,6 +216,7 @@ function money(amount) {
 function message(text) {
   el("message").textContent = text;
 }
+  
   async function forgotPassword() {
   const email = el("email").value.trim();
 
@@ -224,7 +225,7 @@ function message(text) {
       "Please enter your email address first.";
     return;
   }
-
+db.auth.onAuthStateChange((event,session)=>{
   el("loginMessage").textContent = "Sending reset email...";
 
   const {error} = await db.auth.resetPasswordForEmail(email, {
