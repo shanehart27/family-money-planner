@@ -528,8 +528,7 @@ function makeTable(rows,fields,tableName) {
     ${rows.map(r=>`<tr>
       ${fields.map(f=>`<td>${
         ["amount","original_amount","remaining_amount","saved_amount","target_amount"].includes(f)
-        ? money(r[f], tableName === "debts" ? (r.currency || currency) : currency)
-        : (r[f] ?? "")
+       ? money(r[f], tableName === "debts" ? (r.currency || currency) : currency) 
       }</td>`).join("")}
       <td><button class="delete"
         onclick="deleteRecord('${tableName}','${r.id}')">
